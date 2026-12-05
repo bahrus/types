@@ -107,7 +107,9 @@ export interface CustomData {
      * value comes from (e.g. "input, textarea"). With it, face-up:
      * - sets host.value from the control on `input`, before the host's own listeners;
      * - re-dispatches the control's `change` from the host;
-     * - anchors validation messages at the control.
+     * - anchors validation messages at the control;
+     * - mirrors the control's validity (flags and message). Call
+     *   faceUp.revalidate() after changing a constraint on the control.
      */
     control?: string;
 }

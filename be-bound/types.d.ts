@@ -4,12 +4,21 @@ import { ElementEnhancementGateway, SpawnContext } from "../assign-gingerly/type
 import { StatementsResult } from "../nested-regex-groups/types";
 
 export interface EndUserProps{
+    /**
+     * Parsed from the be-bound / 🪢 attribute.  Converted into `bindings`.
+     */
     bindingRules: StatementsResult<BindingRule>;
+    /**
+     * The binding rules hydrate acts on.  Set this directly when attaching
+     * the enhancement programmatically.  An empty array means a single,
+     * fully inferred binding.
+     */
+    bindings: Array<Partial<BindingRule>>;
 }
 
 export interface AllProps extends EndUserProps{
     enhancedElement: Element & ElementEnhancementGateway;
-    //bindings: Array<Binding>,
+    initialized?: boolean,
     isParsed?: boolean,
     rawStatements?: Array<string>
 }
@@ -21,7 +30,15 @@ export interface BindingRule {
     localProp: string,
     localEvent?: string,
     remoteId?: string,
+    /**
+     * The remote element to bind with, passed by reference -- the element
+     * itself, or a WeakRef to it.  Either way it is only ever held weakly:
+     * an element is replaced by a WeakRef as soon as the enhancement sees it.
+     * Takes precedence over remoteId.
+     */
+    remoteElement?: Element | WeakRef<Element>,
     remoteProp: string,
+    remoteEvent?: string,
     //remoteSpecifier?: Specifier,
 
 
@@ -50,8 +67,9 @@ export interface Actions{
     //noAttrs(self: AP): ProPAP;
     getBindings(self: AP): ProPAP;
     hydrate(self: AP): ProPAP;
+    onBindingRulesChange(self: AP): PAP;
     onRawStatements(self: AP): void;
-    reconcileValues(self: AP, rule: BindingRule, direction: Directions): void;
+    reconcileValues(self: AP, rule: Partial<BindingRule>, direction: Directions): void;
 }
 
 export type WithStatement = string;

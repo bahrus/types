@@ -45,4 +45,10 @@ export type PAP = Partial<AP>;
 
 export interface CustomData {
     observedAttributes: string[];
+    /**
+     * Attributes read by presence, as HTML does: the property is
+     * `newValue !== null`, whatever the property holds at the time.
+     * Added to observedAttributes if missing; seeded as `false` when absent.
+     */
+    booleanAttributes?: string[];
 }

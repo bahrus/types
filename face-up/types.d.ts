@@ -102,4 +102,29 @@ export type PAP = Partial<AP>;
 
 export interface CustomData {
     integrateWithRoundabout: boolean;
+    /**
+     * A selector, run in the host's shadow root, for the native control the
+     * value comes from (e.g. "input, textarea"). With it, face-up:
+     * - sets host.value from the control on `input`, before the host's own listeners;
+     * - re-dispatches the control's `change` from the host;
+     * - anchors validation messages at the control.
+     */
+    control?: string;
+}
+
+/**
+ * Properties face-up gives the host, or sets on it.
+ */
+export interface FaceUpHostProps {
+    /**
+     * Reads and writes the `value` attribute, which is the default value,
+     * as on a native input. null when there is no attribute.
+     * Defined by onAssigned unless the host already has one.
+     */
+    defaultValue: string | null;
+    /**
+     * Set by formDisabledCallback: true while the element is disabled,
+     * including by an ancestor <fieldset>.
+     */
+    formDisabled: boolean;
 }

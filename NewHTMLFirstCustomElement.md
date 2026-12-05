@@ -458,6 +458,39 @@ const raConfig = {
 
 [Please fully digest all the attribute parsing tha assign-gingerly provides before configuring the attributes.](https://github.com/bahrus/assign-gingerly/blob/baseline/docs/withAttrs.md) 
 
+### How should I give a property that comes from an attribute a default value?
+
+**Use `valIfNull` in `withAttrs`, not `defaultPropVals`,** whenever the property is also an attribute.
+
+```JS
+const withAttrs = {
+    variant: 'variant',
+    _variant: { sourceOfTruth: true, valIfNull: 'outlined' },   // ✓ the default lives here
+};
+
+const raConfig = {
+    // defaultPropVals: { variant: 'outlined' }               // ✗ not for an attribute-backed property
+};
+```
+
+**Why:** for a `sourceOfTruth` property, a `defaultPropVals` entry **overwrites the author's attribute**, and then rewrites the attribute to match. `<my-field variant=filled>` comes out as `variant === 'outlined'`, with `variant="outlined"` in the DOM. (tree-mui's `tm-text-field` ran into this.)
+
+Measured with el-maker 0.0.30, `<x-el variant=filled>` and `<x-el>`:
+
+| Configuration | With `variant=filled` | Without the attribute |
+|---|---|---|
+| `sourceOfTruth` + `defaultPropVals` | **`outlined`** (attribute overwritten) | `outlined` |
+| `sourceOfTruth` + `valIfNull` | `filled` | `outlined` |
+| Not a source of truth + `defaultPropVals` | `filled` | `outlined` |
+| `valIfNull` **and** `defaultPropVals` | `filled` | the `valIfNull` value: `defaultPropVals` is ignored |
+
+So:
+
+- **An attribute-backed property:** give its default with `valIfNull`. It's safe for every kind, and it's the only safe choice for a source of truth.
+- **Don't give both.** With `valIfNull` present, the `defaultPropVals` entry never applies.
+- **`defaultPropVals`** is for properties that have no attribute: internal state, and values only set from JavaScript (for example `disabled: false` in the plus-minus example above, which has no `withAttrs` entry).
+- **Boolean attributes** also need `customData.booleanAttributes` on `truthSourcer`. Without it, a boolean attribute present in the markup is read as the string `""` (falsy). See truth-sourcer's README.
+
 ### How can I display a number with local formatting?
 
 **Goal:** the legacy `xtal-element` transform `"% count": "localize"` wrote

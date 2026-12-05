@@ -133,6 +133,8 @@ By extending `ElementMaker`, your element inherits these loaded on-demand featur
 | templateMaker | [templ-maker](https://www.npmjs.com/package/templ-maker) | Extracts a DOM fragment into a reusable template and clones it per instance (works with cede scripts) | [GitHub](https://github.com/bahrus/templ-maker) |
 | fontMgr       | [font-face-feature](https://www.npmjs.com/package/font-face-feature) | Installs global fonts | [GitHub](https://github.com/bahrus/font-face-feature)
 
+**Default values for attribute-backed properties** go in `withAttrs` as `valIfNull`, not in roundabout's `defaultPropVals`: for a `sourceOfTruth` property, a `defaultPropVals` entry overwrites the author's attribute. Boolean source-of-truth attributes also need `truthSourcer`'s `customData.booleanAttributes`. Details in [New HTML First Custom Element](./NewHTMLFirstCustomElement.md#how-should-i-give-a-property-that-comes-from-an-attribute-a-default-value).
+
 Plus infrastructure:
 - `propagator` (EventTarget) for inter-feature communication
 - `#internals` (ElementInternals) shared via `getSharedContext`

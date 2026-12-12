@@ -112,6 +112,15 @@ export interface CustomData {
      *   faceUp.revalidate() after changing a constraint on the control.
      */
     control?: string;
+    /**
+     * The control has no value of its own (a button, say). face-up then:
+     * - doesn't define host.defaultValue or watch the `value` attribute;
+     * - leaves the value (null) and state alone on form reset and restore;
+     * - ignores `required`.
+     * With integrateWithRoundabout, the value, state and required merges and
+     * withAttrs entries are left out.
+     */
+    valueless?: boolean;
 }
 
 /**

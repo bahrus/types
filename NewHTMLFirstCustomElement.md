@@ -42,9 +42,27 @@ Add the additional mappings to import.html
 
 ## Step 6
 
-Create an html file that provides the shadowDOM content.
+Create an html file that provides the shadowDOM content, in a `<template shadowrootmode>` inside the element's tag.
 
-It can contain other stuff outside the start / end markers. 
+It can contain other stuff outside that template: imp-h only takes the template (the first `<template shadowrootmode>` in the file), and its `shadowroot*` attributes (`shadowrootdelegatesfocus`, `shadowrootclonable` and so on) become the shadow root's options.
+
+<details>
+    <summary>Without Shadow DOM: the `<?start>` / `<?end>` markers</summary>
+
+Only if the element should have **no** shadow root, leave out the `<template shadowrootmode>` and put the content between `<?start>` and `<?end>` markers instead. imp-h then appends what's between them to the element's light DOM.
+
+```html
+<my-element>
+    <?start>
+    <span class=label>Hello</span>
+    <?end>
+</my-element>
+```
+
+The markers are **ignored** whenever the file has a `<template shadowrootmode>`, so don't add them to a template: they do nothing there.
+
+</details>
+
 
 <details>
     <summary>For example:</summary>
@@ -59,7 +77,7 @@ It can contain other stuff outside the start / end markers.
 </head>
 <body>
     <plus-minus>
-        <template shadowrootmode="open"><?start><?start>
+        <template shadowrootmode="open">
             <style adopt>
                 div, section {
                     display: inline;
@@ -98,7 +116,7 @@ It can contain other stuff outside the start / end markers.
                     </svg>
                 </button>
             </section>
-        <?end><?end></template>
+        </template>
     </plus-minus>
 </body>
 </html>
@@ -119,7 +137,7 @@ If using element enhancement / custom attribute libraries, include the be-hive f
 </head>
 <body>
     <scratch-box>
-        <template shadowrootmode=open><?start><?start>
+        <template shadowrootmode=open>
             <style adopt>
                 :host[hidden]{
                     display:none;
@@ -208,7 +226,7 @@ If using element enhancement / custom attribute libraries, include the be-hive f
                         src="be-bound/🪢.json" 
                         wait-for-parsers=parse-grouped-capture-statements></script>
             </be-hive>
-        <?end><?end></template>
+        </template>
     </scratch-box>
 </body>
 </html>
@@ -225,9 +243,9 @@ Key details:
 
 </details>
 
-So what have in this file, within the <?start> and <?end> markers should be all HTML, css, and the only script tags should be one of the types supported by mount-observer -- emc-parser, emc, mountobserver, cede.
+So what goes in the `<template shadowrootmode>` (or between the `<?start>` and `<?end>` markers, for an element without Shadow DOM) should be all HTML and CSS, and the only script tags should be one of the types supported by mount-observer -- emc-parser, emc, mountobserver, cede.
 
-Ideally, this standalone html file can serve as a primitive demo of the web component itself, and it's quite acceptable to add a little script or other things outside the <?start> and <?end> markers to make the demo page more functional.
+Ideally, this standalone html file can serve as a primitive demo of the web component itself, and it's quite acceptable to add a little script or other things outside the template (or the markers) to make the demo page more functional.
 
 ## Step 7.
 

@@ -382,6 +382,19 @@ export interface IAssignGingerlyOptions {
   enhance?: Array<{ emc: string; matching?: string; parse?: boolean }>;
 
   /**
+   * Enhance on first interaction, via EMC JSON configs: one capture listener per
+   * event type on the target, spawning the enhancement on the matching element
+   * an event comes from. Fire-and-forget. Listeners are removed when `signal`
+   * aborts; without a signal they stay for the life of the page.
+   *
+   * @example
+   * enhanceOn: [
+   *     { emc: 'be-selective/emc.json', event: 'click' },
+   * ]
+   */
+  enhanceOn?: EnhanceOnConfig[];
+
+  /**
    * Handler implementations scoped to this call, forwarded to `assignFrom` when
    * these options are reused by higher-level features (e.g. roundabout merges).
    * Key: the `do` name referenced in handler configs. Value: a class
@@ -515,6 +528,9 @@ export interface AssignFromOptions {
    * Bulk enhancement application via EMC JSON configs.
    */
   enhance?: Array<{ emc: string; matching?: string; parse?: boolean }>;
+
+  /** Enhance on first interaction (see IAssignGingerlyOptions.enhanceOn) */
+  enhanceOn?: EnhanceOnConfig[];
 
   /** Registries for this call: { enhancementRegistry?, itemscopeRegistry?, featuresRegistry? } (see RegistryOption) */
   registry?: RegistryOption;
@@ -1390,5 +1406,82 @@ export declare class PermissionProcessor {
     getMethodAppendArgs(methodName: string): any[] | undefined;
     redirectRestrictedProp(target: any, key: string, value: any): boolean;
     checkRestrictedAttributeCall(methodName: string, args: any[]): { blocked: boolean; attrName?: string };
+}
+//#endregion
+
+//#region enhanceOn
+/**
+ * One event that can start an enhancement, with how to find the element to
+ * enhance from the event.
+ */
+export interface SpawnOnEvent {
+    /** The event type, e.g. 'click', 'focusin', 'beforematch' */
+    type: string;
+    /**
+     * How to find the element to enhance. Default 'closest': `closest(matching)`
+     * from the event's target (as retargeted at the root).
+     * - 'byIdrefs': `closest` first; then the elements named by the target's
+     *   `aria-labelledby`, then the elements whose `aria-controls` names the
+     *   target's id (each checked with `matches`, then `closest`).
+     * - 'static': `SpawnClass.locate(target, matching, root)`, once the spawn
+     *   module is loaded.
+     */
+    locate?: 'closest' | 'byIdrefs' | 'static';
+}
+
+/**
+ * Defaults an enhancement's EMC can declare for `enhanceOn`, in
+ * `enhConfig.spawnOn`. A page's `EnhanceOnConfig` overrides each field.
+ */
+export interface SpawnOnConfig {
+    /** Events that can start the enhancement. A string means `{ type, locate: 'closest' }`. */
+    events?: string | SpawnOnEvent | Array<string | SpawnOnEvent>;
+    /** Name of the instance method that receives the triggering event(s). See SpawnEventRecord. */
+    handOff?: string;
+    /** 'idle': import the spawn module in requestIdleCallback, before any event. Default false. */
+    preload?: 'idle' | false;
+}
+
+/**
+ * One entry of `enhanceOn(root, configs)`, or of the `enhanceOn` option of
+ * assignGingerly / assignFrom. Plain JSON. Each field but `emc` overrides the
+ * EMC's default (`enhConfig.matching`, `enhConfig.spawnOn.*`).
+ */
+export interface EnhanceOnConfig {
+    /** Path to the EMC JSON file (dynamically imported) */
+    emc: string;
+    /** The event(s) that can start the enhancement. Overrides `enhConfig.spawnOn.events`. */
+    event?: string | SpawnOnEvent | Array<string | SpawnOnEvent>;
+    /** CSS selector for the elements to enhance. Overrides `enhConfig.matching`. */
+    matching?: string;
+    /** Overrides `enhConfig.spawnOn.handOff`. */
+    handOff?: string;
+    /** Overrides `enhConfig.spawnOn.preload`. */
+    preload?: 'idle' | false;
+}
+
+/**
+ * Options for `enhanceOn`.
+ */
+export interface EnhanceOnOptions {
+    /** Removes every listener when aborted. Without one, the listeners stay for the life of the page. */
+    signal?: AbortSignal;
+    /** Permission settings; `crossDomainImports` allows cross-domain EMC paths. */
+    permissionProcessor?: PermissionProcessor;
+}
+
+/**
+ * What `enhanceOn` passes to the instance's hand-off method (`spawnOn.handOff`,
+ * e.g. `takeSpawnEvent`), once per event that arrived before the instance was
+ * ready, in order. Captured while the event was dispatching, since
+ * `composedPath()` and `currentTarget` are gone afterwards.
+ */
+export interface SpawnEventRecord {
+    /** The triggering event. Its dispatch is over: don't call preventDefault on it. */
+    event: Event;
+    /** `event.composedPath()[0]`, the innermost target, even inside a shadow root */
+    origin: EventTarget;
+    /** The element the enhancement was spawned on */
+    matched: Element;
 }
 //#endregion
